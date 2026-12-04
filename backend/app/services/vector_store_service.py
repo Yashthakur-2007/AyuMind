@@ -52,6 +52,8 @@ def store_chunks(
     print(f"Stored {len(chunks)} chunks successfully.")
 
 
+
+
 def search_chunks(
     query_embedding: list[float],
     n_results: int = 3,
@@ -64,12 +66,22 @@ def search_chunks(
     if n_results <= 0:
         raise ValueError("n_results must be greater than zero.")
 
-    if collection.count() == 0:
+    # Count chunks belonging to the requested document
+    if document_id:
+        matching_chunks = collection.get(
+            where={"document_id": document_id},
+            include=[]
+        )
+        matching_count = len(matching_chunks["ids"])
+    else:
+        matching_count = collection.count()
+
+    if matching_count == 0:
         return []
 
     query_args = {
         "query_embeddings": [query_embedding],
-        "n_results": min(n_results, collection.count())
+        "n_results": min(n_results, matching_count)
     }
 
     if document_id:
@@ -88,6 +100,8 @@ def search_chunks(
         })
 
     return retrieved_chunks
+
+
 
 
 def delete_document(document_id: str):
