@@ -114,3 +114,30 @@ def delete_document(document_id: str):
     )
 
     print(f"Deleted document: {document_id}")
+
+
+def get_document_chunks(document_id: str) -> list[dict]:
+    """
+    Retrieve all chunks belonging to a document
+    in their original order.
+    """
+
+    results = collection.get(
+        where={"document_id": document_id},
+        include=["documents", "metadatas"]
+    )
+
+    document_chunks = []
+
+    for i in range(len(results["ids"])):
+        document_chunks.append({
+            "id": results["ids"][i],
+            "text": results["documents"][i],
+            "metadata": results["metadatas"][i]
+        })
+
+    document_chunks.sort(
+        key=lambda chunk: chunk["metadata"].get("chunk_index", 0)
+    )
+
+    return document_chunks

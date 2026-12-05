@@ -12,7 +12,7 @@ FALLBACK_ANSWER = (
 )
 
 
-def call_ollama(prompt: str) -> str:
+def call_ollama(prompt: str, json_mode: bool = False) -> str:
     """Send a prompt to Ollama and return the generated response."""
 
     payload = {
@@ -29,6 +29,8 @@ def call_ollama(prompt: str) -> str:
             "num_ctx": 4096
         }
     }
+    if json_mode:
+        payload["format"] = "json"
 
     request = Request(
         OLLAMA_URL,
